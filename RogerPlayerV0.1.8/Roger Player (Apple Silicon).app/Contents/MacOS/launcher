@@ -1,0 +1,25 @@
+#!/bin/bash
+DIR="$(cd "$(dirname "$0")" && pwd)"
+BINARY="$DIR/roger-player"
+ARGS=""
+if [ $# -gt 0 ]; then
+    ARGS="$@"
+fi
+osascript <<APPLESCRIPT
+tell application "Terminal"
+    activate
+    do script "cd ~ && '$BINARY' tui $ARGS; exit"
+    set playerWindow to front window
+    repeat
+        delay 0.5
+        try
+            if not busy of playerWindow then
+                close playerWindow
+                exit repeat
+            end if
+        on error
+            exit repeat
+        end try
+    end repeat
+end tell
+APPLESCRIPT
